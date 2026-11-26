@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
     <link rel="icon" type="image/png" href="https://github.com/itv5ce-afk/LOGO_ITVPLAYER/raw/refs/heads/main/20211122_192815.ico">
-    <title>ITVClientes.3.7</title>
+    <title>ITVClientes.4.0</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <style>
@@ -366,6 +366,12 @@
                 <button class="btn btn-success w-100 mt-2" onclick="saveSettings()">💾 Salvar Configurações</button>
             </div>
 
+            <button class="menu-btn-principal" type="button" onclick="mudarViewPrincipal('clientes'); filterData('deletados'); closeNav()">
+                <i class="bi bi-trash"></i>
+                <span>Lixo</span>
+                <span id="countDel">0</span>
+            </button>
+
             <button class="menu-btn-principal" onclick="handleLogout()" style="background: linear-gradient(135deg, #5a1a1a, #1a1a1a); border-color: #dc3545;">
                 <i class="bi bi-box-arrow-right" style="color: #dc3545;"></i>
                 <span>Sair</span>
@@ -430,7 +436,6 @@
                 <button class="btn-small" style="background-color: orange;" onclick="filterData('vencer')">A VENCER <span id="countVencer">0</span></button>
                 <button class="btn-small bg-danger" onclick="filterData('expirados')">EXPIRADOS <span id="countExp">0</span></button>
                 <button class="btn-small bg-info" onclick="filterData('apagar')">A RECEBER <span id="countPagar">0</span></button>
-                <button class="btn-small bg-secondary" onclick="filterData('deletados')" style="display: none;">LIXO <span id="countDel">0</span></button>
             </div>
 
             <div id="listaClientes"></div>
@@ -493,6 +498,9 @@
                 </button>
                 <button class="desktop-nav-subitem" onclick="navegarDesktop('clienteGerenciar', this)">
                     <i class="bi bi-list-ul"></i> Gerenciar Clientes
+                </button>
+                <button class="desktop-nav-subitem" id="desktopMenuLixo" type="button" onclick="navegarDesktop('clienteGerenciar', this); filterDataDesktop('deletados', this)">
+                    <i class="bi bi-trash"></i> Lixo <span class="nav-badge" id="deskCountDel">0</span>
                 </button>
                 <button class="desktop-nav-subitem" onclick="navegarDesktop('clienteConfCobranca', this)">
                     <i class="bi bi-chat-dots-fill"></i> Conf Cobrança
@@ -1671,6 +1679,7 @@
         currentFilterDesktop = f;
         document.querySelectorAll('#deskFilterPills .desktop-filter-pill').forEach(p => p.classList.remove('active'));
         if (btn) btn.classList.add('active');
+        document.getElementById('desktopMenuLixo').classList.toggle('active', f === 'deletados');
         renderClientesDesktop();
     }
 
@@ -1703,6 +1712,7 @@
             if(currentFilterDesktop === 'vencer' && statusReal !== 'vencer') return;
             if(currentFilterDesktop === 'expirados' && statusReal !== 'expirado') return;
             if(currentFilterDesktop === 'apagar' && c.status !== 'apagar') return;
+            if(currentFilterDesktop === 'deletados' && c.status !== 'deletado') return;
             if(!c.nome.toLowerCase().includes(searchTerm)) return;
             
             let badgeClass = 'bg-success';
@@ -1710,6 +1720,7 @@
             if(statusReal === 'expirado') { badgeClass = 'bg-danger'; badgeText = 'EXPIRADO'; }
             else if(statusReal === 'vencer') { badgeClass = 'bg-warning text-dark'; badgeText = 'A VENCER'; }
             else if(c.status === 'apagar') { badgeClass = 'bg-info'; badgeText = 'A RECEBER'; }
+            else if(c.status === 'deletado') { badgeClass = 'bg-secondary'; badgeText = 'LIXO'; }
             let dataExib = c.data.split('-').reverse().join('/');
             
             listaDiv.innerHTML += `
@@ -1732,6 +1743,7 @@
         document.getElementById('deskCountVencer').innerText = counts.vencer;
         document.getElementById('deskCountExp').innerText = counts.exp;
         document.getElementById('deskCountPagar').innerText = counts.apagar;
+        document.getElementById('deskCountDel').innerText = counts.del;
     }
 
     function sincronizarCamposPainelDesktop() {
