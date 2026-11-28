@@ -427,7 +427,7 @@
                 <i class="bi bi-bank2 me-2"></i> BANCO ITV - Gestão de Empréstimos
             </button>
 
-            <input type="text" id="search" class="form-control mb-3" placeholder="🔍 Buscar cliente por nome..." onkeyup="renderClientes()">
+            <input type="text" id="search" class="form-control mb-3" placeholder="🔍 Nome, usuário, servidor ou data..." aria-label="Buscar cliente por nome, usuário, servidor ou data de vencimento" oninput="renderClientes()">
 
             <div class="nav-buttons-painel" id="paineisAtivos"></div>
 
@@ -685,7 +685,7 @@
                 <div class="desktop-section-card">
                     <h3><i class="bi bi-list-ul"></i> Gerenciar Clientes</h3>
                     <div class="desktop-search-bar">
-                        <input type="text" id="deskSearch" class="form-control" placeholder="🔍 Buscar cliente por nome..." onkeyup="renderClientesDesktop()">
+                        <input type="text" id="deskSearch" class="form-control" placeholder="🔍 Nome, usuário, servidor ou data..." aria-label="Buscar cliente por nome, usuário, servidor ou data de vencimento" oninput="renderClientesDesktop()">
                         <button class="btn btn-success" onclick="navegarDesktop('clienteCadastrar')">
                             <i class="bi bi-plus-lg me-1"></i> Novo
                         </button>
@@ -1683,6 +1683,24 @@
         renderClientesDesktop();
     }
 
+    // Busca compartilhada pelo celular e pelo computador, sem alterar os dados do Firebase.
+    function normalizarBuscaCliente(valor) {
+        return String(valor == null ? '' : valor)
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toLocaleLowerCase('pt-BR').trim();
+    }
+
+    function clienteCorrespondeBusca(cliente, termo) {
+        const busca = normalizarBuscaCliente(termo);
+        if (!busca) return true;
+        const data = String(cliente.data || '');
+        const dataBR = /^\d{4}-\d{2}-\d{2}$/.test(data)
+            ? data.split('-').reverse().join('/') : data;
+        const campos = [cliente.nome, cliente.user, cliente.serv,
+            cliente.painel, getNomePainelById(cliente.painel || 'central'), data, dataBR];
+        return campos.some(campo => normalizarBuscaCliente(campo).includes(busca));
+    }
+
     function renderClientesDesktop() {
         const listaDiv = document.getElementById('deskListaClientes');
         if (!listaDiv) return;
@@ -1713,7 +1731,7 @@
             if(currentFilterDesktop === 'expirados' && statusReal !== 'expirado') return;
             if(currentFilterDesktop === 'apagar' && c.status !== 'apagar') return;
             if(currentFilterDesktop === 'deletados' && c.status !== 'deletado') return;
-            if(!c.nome.toLowerCase().includes(searchTerm)) return;
+            if(!clienteCorrespondeBusca(c, searchTerm)) return;
             
             let badgeClass = 'bg-success';
             let badgeText = 'ATIVO';
@@ -2819,6 +2837,9 @@
             renderFinanceiroDesktop();
             renderPaineisCustom();
             atualizarSelectPaineis();
+            // Atualiza os resultados caso o nome de um painel seja alterado no Firebase.
+            renderClientes();
+            renderClientesDesktop();
         });        
         
         db.collection("usuarios").doc(usuarioLogadoUid).collection("clientes").onSnapshot(snapshot => {
@@ -3123,7 +3144,7 @@
             if(currentFilter === 'expirados' && statusReal !== 'expirado') return;
             if(currentFilter === 'apagar' && c.status !== 'apagar') return;
             if(currentFilter === 'deletados' && c.status !== 'deletado') return;
-            if(!c.nome.toLowerCase().includes(searchTerm)) return;
+            if(!clienteCorrespondeBusca(c, searchTerm)) return;
             
             let badgeClass = 'bg-success';
             if(statusReal === 'expirado') badgeClass = 'bg-danger';
