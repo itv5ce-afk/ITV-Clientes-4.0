@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
     <link rel="icon" type="image/png" href="https://github.com/itv5ce-afk/LOGO_ITVPLAYER/raw/refs/heads/main/20211122_192815.ico">
-    <title>ITVClientes.4.0</title>
+    <title>ITVClientes.4.2</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <style>
@@ -412,13 +412,17 @@
             <div id="adminPanel" class="mb-4 p-2">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                     <h5 class="m-0"><i class="bi bi-cash-stack text-success"></i> Financeiro</h5>
-                    <input type="date" id="filterMes" class="form-control w-auto bg-dark text-white border-secondary" style="max-width: 170px;" onchange="renderFinanceiro(); renderFinanceiroDesktop();">
+                    <input type="date" id="filterMes" class="form-control w-auto bg-dark text-white border-secondary" style="max-width: 170px;" onchange="sincronizarFiltroFinanceiro(this.value);">
                 </div>
                 <div class="row g-2">
                     <div class="col-6 col-md-3"><div class="card-financeiro clicavel" onclick="abrirListaFinanceiro('recebido')" title="Ver clientes que pagaram"><div class="stat-label">Recebido (Mês)</div><div class="stat-val" id="finRecebido">R$ 0,00</div></div></div>
                     <div class="col-6 col-md-3"><div class="card-financeiro clicavel" onclick="abrirListaFinanceiro('areceber')" style="border-left-color: #ffc107;" title="Ver clientes pendentes"><div class="stat-label">A Receber</div><div class="stat-val text-warning" id="finPendente">R$ 0,00</div></div></div>
                     <div class="col-6 col-md-3"><div class="card-financeiro" style="border-left-color: #0dcaf0;"><div class="stat-label">Total Clientes</div><div class="stat-val text-info" id="finTotalClientes">0</div></div></div>
                     <div class="col-6 col-md-3"><div class="card-financeiro clicavel" onclick="abrirListaFinanceiro('geral')" style="border-left-color: #00ff00;" title="Ver todos os clientes"><div class="stat-label">Lucro Geral</div><div class="stat-val" id="finGeral" style="color: #00ff00;">R$ 0,00</div></div></div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="abrirSangrias()"><i class="bi bi-dash-circle me-1"></i>Sangrias</button>
+                    <small class="text-secondary">Sangrias no mês: <strong id="totalSangriasMobile">R$ 0,00</strong></small>
                 </div>
                 <hr class="border-secondary">
             </div>
@@ -546,6 +550,12 @@
         <div class="desktop-content">
 
             <div class="desktop-view active" id="desktopView-dashboard">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <label for="filterMesDesktop" class="small text-secondary">Mês do financeiro</label>
+                    <input type="date" id="filterMesDesktop" class="form-control w-auto bg-dark text-white border-secondary" onchange="sincronizarFiltroFinanceiro(this.value)">
+                    <button type="button" class="btn btn-outline-danger" onclick="abrirSangrias()"><i class="bi bi-dash-circle me-1"></i>Sangrias</button>
+                    <small class="text-secondary">Sangrias no mês: <strong id="totalSangriasDesktop">R$ 0,00</strong></small>
+                </div>
                 <div class="desktop-stats-grid">
                     <div class="desktop-stat-card clicavel" onclick="abrirListaFinanceiro('recebido')" title="Ver clientes que pagaram">
                         <div class="stat-icon green"><i class="bi bi-cash-stack"></i></div>
@@ -989,6 +999,29 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalSangrias" tabindex="-1" aria-labelledby="tituloSangrias" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content bg-dark text-white border-secondary">
+      <div class="modal-header border-secondary"><h5 class="modal-title" id="tituloSangrias">Sangrias do financeiro</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+      <div class="modal-body">
+        <p class="small text-secondary">A sangria é descontada do Recebido (Mês) conforme a data informada. Os pagamentos não são alterados.</p>
+        <form id="formSangria" onsubmit="salvarSangria(event)">
+          <label class="form-label" for="valorSangria">Valor (R$)</label>
+          <input id="valorSangria" class="form-control mb-2" type="number" min="0.01" max="999999999.99" step="0.01" inputmode="decimal" required placeholder="0,00">
+          <label class="form-label" for="dataSangria">Data</label>
+          <input id="dataSangria" class="form-control mb-2" type="date" required>
+          <label class="form-label" for="descricaoSangria">Descrição (opcional)</label>
+          <input id="descricaoSangria" class="form-control mb-3" maxlength="160" placeholder="Ex.: retirada de caixa">
+          <button id="btnSalvarSangria" type="submit" class="btn btn-danger w-100">Registrar sangria</button>
+        </form>
+        <div id="estadoSangrias" class="small mt-2" role="status" aria-live="polite"></div>
+        <hr class="border-secondary"><div class="d-flex justify-content-between gap-2"><strong>Histórico do período selecionado</strong><strong id="sangriasTotalModal">R$ 0,00</strong></div>
+        <div id="listaSangrias" class="mt-3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal fade" id="modalCriarPainel" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content bg-dark text-white">
@@ -1176,6 +1209,9 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
+    let sangrias = [];
+    let sangriasCarregadas = false;
+    let cancelarSangrias = null;
     let clientes = [];
     let revendas = [];
     let renovacoesRevenda = [];
@@ -1599,9 +1635,9 @@
             }
         });
 
-        const recebidoMes = recebidoMesClientes + recebidoMesRevendas;
+        const recebidoMes = recebidoMesClientes + recebidoMesRevendas - totalSangriasPeriodo(mesFiltro);
         
-        document.getElementById('deskFinRecebido').innerText = `R$ ${recebidoMes.toFixed(2)}`;
+        document.getElementById('deskFinRecebido').innerText = sangriasCarregadas ? formatarMoedaSangria(recebidoMes) : 'Indisponível';
         document.getElementById('deskFinPendente').innerText = `R$ ${aReceber.toFixed(2)}`;
         document.getElementById('deskFinTotalClientes').innerText = totalActive;
         document.getElementById('deskFinGeral').innerText = `R$ ${totalGeral.toFixed(2)}`;
@@ -2245,7 +2281,15 @@
                 });
             });
 
-            if (!listaHtml) listaHtml = '<div class="text-center text-secondary py-4">Nenhum pagamento registrado no período.</div>';
+            sangriasDoPeriodo(mesFiltro).forEach(s => {
+                listaHtml += renderItem({
+                    nome: escaparTextoSangria(s.descricao || 'Sangria'), tipo: 'Sangria',
+                    valor: -(Number(s.valorCentavos) || 0) / 100,
+                    data: s.data, badge: 'SANGRIA', badgeClass: 'bg-danger'
+                });
+            });
+            if (!listaHtml) listaHtml = '<div class="text-center text-secondary py-4">Nenhum pagamento ou sangria no período.</div>';
+            if (!sangriasCarregadas) listaHtml += '<div class="text-warning small">Não foi possível carregar as sangrias; o total líquido está indisponível.</div>';
 
         } else if (tipo === 'areceber') {
             titulo = '⏳ A Receber';
@@ -2286,7 +2330,7 @@
         document.getElementById('finListaTitulo').innerText = titulo;
         document.getElementById('finListaConteudo').innerHTML = listaHtml;
         document.getElementById('finListaQtd').innerText = `${qtd} ${qtd === 1 ? 'item' : 'itens'}`;
-        document.getElementById('finListaTotal').innerText = `R$ ${total.toFixed(2)}`;
+        document.getElementById('finListaTotal').innerText = tipo === 'recebido' && !sangriasCarregadas ? 'Indisponível' : formatarMoedaSangria(total);
 
         new bootstrap.Modal(document.getElementById('modalListaFinanceiro')).show();
     }
@@ -3236,9 +3280,9 @@
             }
         });
 
-        const recebidoMes = recebidoMesClientes + recebidoMesRevendas;
+        const recebidoMes = recebidoMesClientes + recebidoMesRevendas - totalSangriasPeriodo(mesFiltro);
         
-        document.getElementById('finRecebido').innerText = `R$ ${recebidoMes.toFixed(2)}`;
+        document.getElementById('finRecebido').innerText = sangriasCarregadas ? formatarMoedaSangria(recebidoMes) : 'Indisponível';
         document.getElementById('finPendente').innerText = `R$ ${aReceber.toFixed(2)}`;
         document.getElementById('finTotalClientes').innerText = totalActive;
         document.getElementById('finGeral').innerText = `R$ ${totalGeral.toFixed(2)}`;
@@ -3313,6 +3357,96 @@
     window.renderRevendasDesktop = renderRevendasDesktop;
 
     window.abrirListaFinanceiro = abrirListaFinanceiro;
+
+
+    // Sangrias são registros separados por usuário; não modificam os pagamentos.
+    function formatarMoedaSangria(valor) {
+        return Number(valor).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+    }
+    function escaparTextoSangria(texto) {
+        const el = document.createElement('span'); el.textContent = String(texto); return el.innerHTML;
+    }
+    function sangriasDoPeriodo(mes) {
+        return sangrias.filter(s => !mes || (s.data || '').slice(0, 7) === mes);
+    }
+    function totalSangriasPeriodo(mes) {
+        return sangriasDoPeriodo(mes).reduce((total, s) => total + (Number(s.valorCentavos) || 0), 0) / 100;
+    }
+    function sincronizarFiltroFinanceiro(valor) {
+        document.getElementById('filterMes').value = valor;
+        document.getElementById('filterMesDesktop').value = valor;
+        renderFinanceiro(); renderFinanceiroDesktop(); atualizarSangriasTela();
+    }
+    function atualizarSangriasTela() {
+        const mes = (document.getElementById('filterMes').value || '').slice(0, 7);
+        const total = sangriasCarregadas ? formatarMoedaSangria(totalSangriasPeriodo(mes)) : 'Indisponível';
+        ['totalSangriasMobile', 'totalSangriasDesktop', 'sangriasTotalModal'].forEach(id => { document.getElementById(id).textContent = total; });
+        const lista = document.getElementById('listaSangrias');
+        lista.replaceChildren();
+        if (!sangriasCarregadas) { lista.textContent = 'Aguardando acesso às sangrias. Verifique sua conexão ou as regras do Firestore.'; return; }
+        const itens = sangriasDoPeriodo(mes).slice().sort((a,b) => (b.data || '').localeCompare(a.data || ''));
+        if (!itens.length) { lista.textContent = 'Nenhuma sangria neste período.'; return; }
+        itens.forEach(s => {
+            const item = document.createElement('div'); item.className = 'fin-lista-item d-flex justify-content-between align-items-center gap-2';
+            const detalhes = document.createElement('div');
+            const nome = document.createElement('strong'); nome.textContent = s.descricao || 'Sangria';
+            const info = document.createElement('div'); info.className = 'small text-secondary';
+            info.textContent = formatarDataBRString(s.data) + ' · ' + formatarMoedaSangria((Number(s.valorCentavos) || 0) / 100);
+            detalhes.append(nome, info);
+            const excluir = document.createElement('button'); excluir.type = 'button'; excluir.className = 'btn btn-outline-danger btn-sm'; excluir.textContent = 'Excluir';
+            excluir.setAttribute('aria-label', 'Excluir sangria de ' + info.textContent);
+            excluir.onclick = () => excluirSangria(s.id, excluir);
+            item.append(detalhes, excluir); lista.append(item);
+        });
+    }
+    function abrirSangrias() {
+        const d = new Date();
+        document.getElementById('dataSangria').value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        document.getElementById('estadoSangrias').textContent = '';
+        atualizarSangriasTela();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSangrias')).show();
+    }
+    async function salvarSangria(event) {
+        event.preventDefault();
+        const estado = document.getElementById('estadoSangrias');
+        if (!usuarioLogadoUid || !sangriasCarregadas) { estado.textContent = 'Faça login e aguarde o carregamento das sangrias.'; return; }
+        const valor = Number(document.getElementById('valorSangria').value);
+        const centavos = Math.round(valor * 100);
+        const data = document.getElementById('dataSangria').value;
+        const descricao = document.getElementById('descricaoSangria').value.trim();
+        if (!Number.isFinite(valor) || centavos < 1 || !Number.isSafeInteger(centavos) || !data || !/^\d{4}-\d{2}-\d{2}$/.test(data)) { estado.textContent = 'Informe um valor válido e uma data.'; return; }
+        const btn = document.getElementById('btnSalvarSangria'); btn.disabled = true;
+        estado.textContent = 'Salvando… Se estiver sem conexão, aguarde a sincronização.';
+        try {
+            await db.collection('usuarios').doc(usuarioLogadoUid).collection('sangrias').add({valorCentavos: centavos, data, descricao, criadoEm: firebase.firestore.FieldValue.serverTimestamp()});
+            document.getElementById('valorSangria').value = '';
+            document.getElementById('descricaoSangria').value = '';
+            estado.textContent = 'Sangria salva. Selecione o mês da data informada para vê-la no histórico.';
+        } catch (err) { estado.textContent = 'Não foi possível salvar: ' + err.message; }
+        finally { btn.disabled = false; }
+    }
+    async function excluirSangria(id, botao) {
+        if (!usuarioLogadoUid || !confirm('Excluir esta sangria? O valor voltará ao Recebido (Mês).')) return;
+        botao.disabled = true;
+        try { await db.collection('usuarios').doc(usuarioLogadoUid).collection('sangrias').doc(id).delete(); }
+        catch (err) { document.getElementById('estadoSangrias').textContent = 'Não foi possível excluir: ' + err.message; botao.disabled = false; }
+    }
+    document.getElementById('filterMesDesktop').value = document.getElementById('filterMes').value;
+    auth.onAuthStateChanged(user => {
+        if (cancelarSangrias) { cancelarSangrias(); cancelarSangrias = null; }
+        sangrias = []; sangriasCarregadas = false;
+        renderFinanceiro(); renderFinanceiroDesktop(); atualizarSangriasTela();
+        if (!user) return;
+        cancelarSangrias = db.collection('usuarios').doc(user.uid).collection('sangrias').onSnapshot(snapshot => {
+            sangrias = snapshot.docs.map(doc => ({...doc.data(), id: doc.id}));
+            sangriasCarregadas = true;
+            renderFinanceiro(); renderFinanceiroDesktop(); atualizarSangriasTela();
+        }, err => {
+            sangrias = []; sangriasCarregadas = false;
+            document.getElementById('estadoSangrias').textContent = 'Erro ao carregar sangrias: ' + err.message;
+            renderFinanceiro(); renderFinanceiroDesktop(); atualizarSangriasTela();
+        });
+    });
 
     // Novos exports - painéis customizados
     window.abrirModalCriarPainel = abrirModalCriarPainel;
