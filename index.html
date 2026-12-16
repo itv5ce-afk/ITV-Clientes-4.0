@@ -222,6 +222,17 @@
         #modalListaFinanceiro .modal-content { background: #111; border: 1px solid #333; border-radius: 24px; }
         #modalListaFinanceiro .modal-header { background: linear-gradient(135deg, #1a1a1a, #0f0f0f); border-bottom: 1px solid #333; border-radius: 24px 24px 0 0; padding: 18px 22px; }
         #modalListaFinanceiro .modal-footer { background: #0f0f0f; border-top: 1px solid #333; border-radius: 0 0 24px 24px; padding: 14px 22px; }
+        /* Oculta apenas os atalhos solicitados na tela principal; os controles e suas funções permanecem no HTML. */
+        #btnNavRevenda,
+        .navbar-inferior .btn-add-fixo,
+        .navbar-inferior .btn-banco-itv-nav,
+        #desktopView-dashboard .desktop-quick-action[onclick*="clienteCadastrar"],
+        #desktopView-dashboard .desktop-quick-action[onclick*="revendaGerenciar"],
+        #desktopView-dashboard .desktop-quick-action[onclick*="abrirBancoItv"] {
+            display: none !important;
+        }
+        /* Redistribui os atalhos restantes na barra mobile. */
+        .navbar-inferior .nav-center:has(.btn-add-fixo) { gap: 0; }
     </style>
 </head>
 <body>
@@ -259,19 +270,15 @@
         <a href="javascript:void(0)" class="closebtn" onclick="closeNav()" style="position:absolute; top:10px; right:20px; font-size:32px;">&times;</a>
         
         <div class="menu-btn-group">
-            <button class="menu-btn-principal" onclick="toggleMenuSecao('secCobranca', this)">
-                <i class="bi bi-chat-dots-fill"></i>
-                <span>Conf Cobrança</span>
-            </button>
-            <div class="menu-secao" id="secCobranca">
-                <h6>📢 Mensagem de Cobrança</h6>
-                <textarea id="cfgMsg" class="form-control mb-2" rows="3" placeholder="Digite a mensagem que será enviada..."></textarea>
-                <button class="btn btn-success w-100" onclick="saveSettings()">💾 Salvar Mensagem</button>
-            </div>
-
+            <button type="button" class="menu-btn-principal" onclick="menuMobile('dashboard')"><i class="bi bi-grid-1x2-fill"></i><span>DASHBOARD / FINANCEIRO</span></button>
+            <button type="button" class="menu-btn-principal" onclick="menuMobile('clientes')"><i class="bi bi-list-ul"></i><span>GERENCIAR CLIENTES</span></button>
+            <button type="button" class="menu-btn-principal" onclick="menuMobile('cadastrarCliente')"><i class="bi bi-person-plus-fill"></i><span>CADASTRAR CLIENTE</span></button>
+            <button type="button" class="menu-btn-principal" onclick="menuMobile('revendas')"><i class="bi bi-shop"></i><span>GERENCIAR REVENDA</span></button>
+            <button type="button" class="menu-btn-principal" onclick="menuMobile('cadastrarRevenda')"><i class="bi bi-person-plus-fill"></i><span>CADASTRAR REVENDA</span></button>
+            <button type="button" class="menu-btn-principal" onclick="menuMobile('banco')"><i class="bi bi-bank2"></i><span>BANCO ITV (EMPRÉSTIMO)</span></button>
             <button class="menu-btn-principal" onclick="toggleMenuSecao('secPaineis', this)">
                 <i class="bi bi-hdd-stack-fill"></i>
-                <span>Conf Painel</span>
+                <span>CONF PAINÉIS</span>
             </button>
             <div class="menu-secao" id="secPaineis">
                 <h6>⚙️ Configuração dos Painéis</h6>
@@ -366,9 +373,22 @@
                 <button class="btn btn-success w-100 mt-2" onclick="saveSettings()">💾 Salvar Configurações</button>
             </div>
 
+            <button class="menu-btn-principal" onclick="toggleMenuSecao('secCobranca', this)">
+                <i class="bi bi-chat-dots-fill"></i>
+                <span>CONF COBRANÇA</span>
+            </button>
+            <div class="menu-secao" id="secCobranca">
+                <h6>📢 Mensagem de Cobrança</h6>
+                <textarea id="cfgMsg" class="form-control mb-2" rows="3" placeholder="Digite a mensagem que será enviada..."></textarea>
+                <button class="btn btn-success w-100" onclick="saveSettings()">💾 Salvar Mensagem</button>
+            </div>
+
+            <button type="button" class="menu-btn-principal" onclick="closeNav(); abrirSangrias()"><i class="bi bi-dash-circle"></i><span>SANGRIA</span></button>
+            <button type="button" class="menu-btn-principal" onclick="closeNav(); abrirCalculadoraITV()"><i class="bi bi-calculator"></i><span>CALCULADORA</span></button>
+            <button type="button" class="menu-btn-principal" onclick="closeNav(); abrirNotasITV()"><i class="bi bi-journal-text"></i><span>NOTAS</span></button>
             <button class="menu-btn-principal" type="button" onclick="mudarViewPrincipal('clientes'); filterData('deletados'); closeNav()">
                 <i class="bi bi-trash"></i>
-                <span>Lixo</span>
+                <span>LIXO</span>
                 <span id="countDel">0</span>
             </button>
 
@@ -475,60 +495,20 @@
             </div>
         </div>
 
-        <nav class="desktop-sidebar-nav">
-            <div class="desktop-nav-section-title">Principal</div>
-            
-            <button class="desktop-nav-item active" onclick="navegarDesktop('dashboard', this)">
-                <i class="bi bi-grid-1x2-fill"></i>
-                <span>Dashboard</span>
-            </button>
-
-            <button class="desktop-nav-item banco-itv" onclick="abrirBancoItv()">
-                <i class="bi bi-bank2"></i>
-                <span>Banco ITV</span>
-                <span class="nav-badge">FIN</span>
-            </button>
-
-            <div class="desktop-nav-section-title">Clientes</div>
-
-            <button class="desktop-nav-item" onclick="toggleSubmenu('subClientes', this)">
-                <i class="bi bi-people-fill"></i>
-                <span>Clientes</span>
-                <i class="bi bi-chevron-down ms-auto" style="font-size:0.8rem;"></i>
-            </button>
-            <div class="desktop-nav-submenu" id="subClientes">
-                <button class="desktop-nav-subitem" onclick="navegarDesktop('clienteCadastrar', this)">
-                    <i class="bi bi-person-plus-fill"></i> Cadastrar
-                </button>
-                <button class="desktop-nav-subitem" onclick="navegarDesktop('clienteGerenciar', this)">
-                    <i class="bi bi-list-ul"></i> Gerenciar Clientes
-                </button>
-                <button class="desktop-nav-subitem" id="desktopMenuLixo" type="button" onclick="navegarDesktop('clienteGerenciar', this); filterDataDesktop('deletados', this)">
-                    <i class="bi bi-trash"></i> Lixo <span class="nav-badge" id="deskCountDel">0</span>
-                </button>
-                <button class="desktop-nav-subitem" onclick="navegarDesktop('clienteConfCobranca', this)">
-                    <i class="bi bi-chat-dots-fill"></i> Conf Cobrança
-                </button>
-                <button class="desktop-nav-subitem" onclick="navegarDesktop('clienteConfPainel', this)">
-                    <i class="bi bi-hdd-stack-fill"></i> Conf Painel
-                </button>
-            </div>
-
-            <div class="desktop-nav-section-title">Revenda</div>
-
-            <button class="desktop-nav-item" onclick="toggleSubmenu('subRevenda', this)">
-                <i class="bi bi-shop"></i>
-                <span>Revenda</span>
-                <i class="bi bi-chevron-down ms-auto" style="font-size:0.8rem;"></i>
-            </button>
-            <div class="desktop-nav-submenu" id="subRevenda">
-                <button class="desktop-nav-subitem" onclick="navegarDesktop('revendaCadastrar', this)">
-                    <i class="bi bi-person-plus-fill"></i> Cadastrar Revenda
-                </button>
-                <button class="desktop-nav-subitem" onclick="navegarDesktop('revendaGerenciar', this)">
-                    <i class="bi bi-list-ul"></i> Gerenciar Revenda
-                </button>
-            </div>
+        <nav class="desktop-sidebar-nav" aria-label="Menu principal">
+            <button type="button" class="desktop-nav-item active" data-view="dashboard" onclick="navegarDesktop('dashboard', this)"><i class="bi bi-grid-1x2-fill"></i><span>DASHBOARD / FINANCEIRO</span></button>
+            <button type="button" class="desktop-nav-item" data-view="clienteGerenciar" onclick="navegarDesktop('clienteGerenciar', this)"><i class="bi bi-list-ul"></i><span>GERENCIAR CLIENTES</span></button>
+            <button type="button" class="desktop-nav-item" data-view="clienteCadastrar" onclick="navegarDesktop('clienteCadastrar', this)"><i class="bi bi-person-plus-fill"></i><span>CADASTRAR CLIENTE</span></button>
+            <button type="button" class="desktop-nav-item" data-view="revendaGerenciar" onclick="navegarDesktop('revendaGerenciar', this)"><i class="bi bi-shop"></i><span>GERENCIAR REVENDA</span></button>
+            <button type="button" class="desktop-nav-item" data-view="revendaCadastrar" onclick="navegarDesktop('revendaCadastrar', this)"><i class="bi bi-person-plus-fill"></i><span>CADASTRAR REVENDA</span></button>
+            <button type="button" class="desktop-nav-item banco-itv" onclick="abrirBancoItv()"><i class="bi bi-bank2"></i><span>BANCO ITV (EMPRÉSTIMO)</span></button>
+            <button type="button" class="desktop-nav-item" data-view="clienteConfPainel" onclick="navegarDesktop('clienteConfPainel', this)"><i class="bi bi-hdd-stack-fill"></i><span>CONF PAINÉIS</span></button>
+            <button type="button" class="desktop-nav-item" data-view="clienteConfCobranca" onclick="navegarDesktop('clienteConfCobranca', this)"><i class="bi bi-chat-dots-fill"></i><span>CONF COBRANÇA</span></button>
+            <button type="button" class="desktop-nav-item" onclick="abrirSangrias()"><i class="bi bi-dash-circle"></i><span>SANGRIA</span></button>
+            <button type="button" class="desktop-nav-item" onclick="abrirCalculadoraITV()"><i class="bi bi-calculator"></i><span>CALCULADORA</span></button>
+            <button type="button" class="desktop-nav-item" onclick="abrirNotasITV()"><i class="bi bi-journal-text"></i><span>NOTAS</span></button>
+            <button type="button" class="desktop-nav-item" id="desktopMenuLixo" onclick="navegarDesktop('clienteGerenciar', this); filterDataDesktop('deletados', this)"><i class="bi bi-trash"></i><span>LIXO</span><span class="nav-badge" id="deskCountDel">0</span></button>
+            <div id="subClientes" hidden></div><div id="subRevenda" hidden></div>
         </nav>
 
         <div class="desktop-sidebar-footer">
@@ -1191,6 +1171,30 @@
     </div>
 </div>
 
+
+<!-- Ferramentas adicionais: mantêm os cadastros e demais recursos originais. -->
+<div class="modal fade" id="modalCalculadoraITV" tabindex="-1" aria-labelledby="tituloCalculadoraITV" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content bg-dark text-white border-secondary">
+    <div class="modal-header border-secondary"><h5 class="modal-title" id="tituloCalculadoraITV">Calculadora</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+    <div class="modal-body"><label for="expressaoCalculadoraITV" class="form-label">Digite uma conta: +, −, ×, ÷ e parênteses</label>
+      <input id="expressaoCalculadoraITV" class="form-control bg-dark text-white border-secondary" inputmode="text" placeholder="Ex.: (100 + 50) / 3" maxlength="200" onkeydown="if(event.key==='Enter'){event.preventDefault(); calcularITV()}">
+      <div id="resultadoCalculadoraITV" class="mt-3 fs-5" role="status" aria-live="polite"></div>
+      <div class="d-flex gap-2 mt-3"><button type="button" class="btn btn-primary flex-grow-1" onclick="calcularITV()">Calcular</button><button type="button" class="btn btn-outline-light" onclick="limparCalculadoraITV()">Limpar</button></div>
+    </div>
+  </div></div>
+</div>
+<div class="modal fade" id="modalNotasITV" tabindex="-1" aria-labelledby="tituloNotasITV" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content bg-dark text-white border-secondary">
+    <div class="modal-header border-secondary"><h5 class="modal-title" id="tituloNotasITV">Notas</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+    <div class="modal-body"><label for="textoNotasITV" class="form-label">Anotações da sua conta</label>
+      <textarea id="textoNotasITV" class="form-control bg-dark text-white border-secondary" rows="9" maxlength="30000" placeholder="Escreva suas notas..." disabled></textarea>
+      <p class="small text-secondary mt-2 mb-2">As notas são salvas no Firebase da sua conta ao tocar em Salvar.</p>
+      <div id="estadoNotasITV" class="small mb-2" role="status" aria-live="polite"></div>
+      <button type="button" id="salvarNotasITV" class="btn btn-success w-100" onclick="salvarNotasITV()" disabled>Salvar notas</button>
+    </div>
+  </div></div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
@@ -1527,27 +1531,15 @@
         const info = titulosDesktop[view] || { icon: 'bi-grid-1x2-fill', title: 'Painel' };
         document.getElementById('desktopPageTitle').innerHTML = `<i class="bi ${info.icon}"></i> ${info.title}`;
 
-        document.querySelectorAll('.desktop-nav-subitem').forEach(s => s.classList.remove('active'));
-        if (btnElement && btnElement.classList.contains('desktop-nav-subitem')) {
-            btnElement.classList.add('active');
-        } else {
-            const subMap = {
-                'dashboard': null,
-                'clienteCadastrar': 'subClientes',
-                'clienteGerenciar': 'subClientes',
-                'clienteConfCobranca': 'subClientes',
-                'clienteConfPainel': 'subClientes',
-                'revendaCadastrar': 'subRevenda',
-                'revendaGerenciar': 'subRevenda'
-            };
-            const subId = subMap[view];
-            if (subId) {
-                const submenu = document.getElementById(subId);
-                if (submenu) {
-                    submenu.classList.add('open');
-                }
-            }
+        // Returning from the trash opens the normal customer list, not the trash filter.
+        if (view === 'clienteGerenciar' && btnElement !== document.getElementById('desktopMenuLixo') && currentFilterDesktop === 'deletados') {
+            currentFilterDesktop = 'ativos';
+            document.querySelectorAll('#deskFilterPills .desktop-filter-pill').forEach((p, i) => p.classList.toggle('active', i === 0));
         }
+        document.querySelectorAll('.desktop-sidebar-nav .desktop-nav-item').forEach(item => item.classList.remove('active'));
+        const itemAtivo = btnElement && btnElement.classList.contains('desktop-nav-item')
+            ? btnElement : document.querySelector('.desktop-sidebar-nav [data-view="' + view + '"]');
+        if (itemAtivo) itemAtivo.classList.add('active');
 
         if (view === 'dashboard') {
             renderFinanceiroDesktop();
@@ -1716,6 +1708,8 @@
         document.querySelectorAll('#deskFilterPills .desktop-filter-pill').forEach(p => p.classList.remove('active'));
         if (btn) btn.classList.add('active');
         document.getElementById('desktopMenuLixo').classList.toggle('active', f === 'deletados');
+        const gerenciar = document.querySelector('.desktop-sidebar-nav [data-view="clienteGerenciar"]');
+        if (gerenciar) gerenciar.classList.toggle('active', f !== 'deletados' && document.getElementById('desktopView-clienteGerenciar').classList.contains('active'));
         renderClientesDesktop();
     }
 
@@ -2722,7 +2716,28 @@
             }
         }); 
     }
-    function openNav() { document.getElementById("mySidenav").style.width = "300px"; }
+    function openNav() { document.getElementById("mySidenav").style.width = "min(320px, 90vw)"; }
+    // Atalhos do menu mobile aproveitam as funções e modais já existentes.
+    function menuMobile(destino) {
+        closeNav();
+        if (destino === 'dashboard' || destino === 'clientes') {
+            mudarViewPrincipal('clientes');
+            filterData('ativos');
+            const alvo = document.getElementById(destino === 'dashboard' ? 'adminPanel' : 'search');
+            if (alvo) alvo.scrollIntoView({behavior: 'smooth', block: 'start'});
+        } else if (destino === 'cadastrarCliente') {
+            mudarViewPrincipal('clientes');
+            showModalCadastro();
+        } else if (destino === 'revendas') {
+            mudarViewPrincipal('revenda');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        } else if (destino === 'cadastrarRevenda') {
+            mudarViewPrincipal('revenda');
+            showModalRevenda();
+        } else if (destino === 'banco') {
+            abrirBancoItv();
+        }
+    }
     function closeNav() {
         document.getElementById("mySidenav").style.width = "0";
         document.querySelectorAll('.menu-secao').forEach(s => s.classList.remove('active'));
@@ -3447,6 +3462,52 @@
             renderFinanceiro(); renderFinanceiroDesktop(); atualizarSangriasTela();
         });
     });
+
+
+    // Calculadora com operações aritméticas básicas; não acessa dados do Firebase.
+    function abrirCalculadoraITV() { bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCalculadoraITV')).show(); }
+    function limparCalculadoraITV() { document.getElementById('expressaoCalculadoraITV').value = ''; document.getElementById('resultadoCalculadoraITV').textContent = ''; }
+    function calcularITV() {
+        const out = document.getElementById('resultadoCalculadoraITV');
+        const expressao = document.getElementById('expressaoCalculadoraITV').value.replace(/,/g,'.').replace(/[×xX]/g,'*').replace(/[÷]/g,'/').replace(/[−]/g,'-');
+        if (!expressao.trim() || !/^[0-9+\-*/().\s]+$/.test(expressao) || /\*\*|\/\/|\/\*/.test(expressao)) { out.textContent = 'Digite uma conta válida.'; return; }
+        try { const valor = Function('"use strict"; return (' + expressao + ')')(); if (typeof valor !== 'number' || !Number.isFinite(valor)) throw new Error(); out.textContent = 'Resultado: ' + valor.toLocaleString('pt-BR', {maximumFractionDigits: 10}); }
+        catch (_) { out.textContent = 'Não foi possível calcular. Confira a conta.'; }
+    }
+    // Notas independentes: não altera coleções e campos preexistentes.
+    let notasITVUid = null, notasITVProntas = false, notasITVTextoOriginal = '';
+    async function abrirNotasITV() {
+        const campo = document.getElementById('textoNotasITV'), estado = document.getElementById('estadoNotasITV'), botao = document.getElementById('salvarNotasITV');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNotasITV')).show();
+        if (notasITVProntas && notasITVUid === usuarioLogadoUid && campo.value !== notasITVTextoOriginal) { estado.textContent = 'Você tem alterações ainda não salvas.'; return; }
+        campo.value = ''; campo.disabled = true; botao.disabled = true; notasITVProntas = false; notasITVUid = usuarioLogadoUid;
+        if (!notasITVUid) { estado.textContent = 'Faça login para usar as notas.'; return; }
+        estado.textContent = 'Carregando notas...';
+        try {
+            const uid = notasITVUid;
+            const doc = await db.collection('usuarios').doc(uid).collection('notasITV').doc('principal').get();
+            if (usuarioLogadoUid !== uid) return;
+            notasITVTextoOriginal = doc.exists ? (doc.data().texto || '') : '';
+            campo.value = notasITVTextoOriginal; campo.disabled = false; botao.disabled = false; notasITVProntas = true; estado.textContent = 'Notas carregadas.';
+        } catch (err) { estado.textContent = 'Não foi possível carregar as notas: ' + err.message; }
+    }
+    async function salvarNotasITV() {
+        const campo = document.getElementById('textoNotasITV'), estado = document.getElementById('estadoNotasITV'), botao = document.getElementById('salvarNotasITV');
+        if (!notasITVProntas || !usuarioLogadoUid || notasITVUid !== usuarioLogadoUid) { estado.textContent = 'Faça login e carregue as notas antes de salvar.'; return; }
+        botao.disabled = true; campo.disabled = true; estado.textContent = 'Salvando...';
+        const uid = usuarioLogadoUid, texto = campo.value;
+        try {
+            const ref = db.collection('usuarios').doc(uid).collection('notasITV').doc('principal');
+            await db.runTransaction(async transacao => {
+                const atual = await transacao.get(ref);
+                if ((atual.exists ? (atual.data().texto || '') : '') !== notasITVTextoOriginal) throw new Error('As notas foram alteradas em outro dispositivo. Copie seu texto antes de reabrir as notas para evitar perdas.');
+                transacao.set(ref, {texto, atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()}, {merge: true});
+            });
+            if (usuarioLogadoUid === uid) { notasITVTextoOriginal = texto; estado.textContent = 'Notas salvas no Firebase.'; }
+        } catch (err) { estado.textContent = 'Não foi possível salvar: ' + err.message; }
+        finally { if (usuarioLogadoUid === uid) { campo.disabled = false; botao.disabled = false; } }
+    }
+    auth.onAuthStateChanged(user => { if (!user || user.uid !== notasITVUid) { notasITVProntas = false; notasITVUid = null; notasITVTextoOriginal = ''; const c = document.getElementById('textoNotasITV'); c.value = ''; c.disabled = true; document.getElementById('salvarNotasITV').disabled = true; } });
 
     // Novos exports - painéis customizados
     window.abrirModalCriarPainel = abrirModalCriarPainel;
