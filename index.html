@@ -1176,15 +1176,40 @@
 
 <!-- Ferramentas adicionais: mantêm os cadastros e demais recursos originais. -->
 <div class="modal fade" id="modalCalculadoraITV" tabindex="-1" aria-labelledby="tituloCalculadoraITV" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered"><div class="modal-content bg-dark text-white border-secondary">
+  <div class="modal-dialog modal-dialog-centered modal-sm calc-toque-dialog"><div class="modal-content bg-dark text-white border-secondary calc-toque-modal">
     <div class="modal-header border-secondary"><h5 class="modal-title" id="tituloCalculadoraITV">Calculadora</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
-    <div class="modal-body"><label for="expressaoCalculadoraITV" class="form-label">Digite uma conta: +, −, ×, ÷ e parênteses</label>
-      <input id="expressaoCalculadoraITV" class="form-control bg-dark text-white border-secondary" inputmode="text" placeholder="Ex.: (100 + 50) / 3" maxlength="200" onkeydown="if(event.key==='Enter'){event.preventDefault(); calcularITV()}">
-      <div id="resultadoCalculadoraITV" class="mt-3 fs-5" role="status" aria-live="polite"></div>
-      <div class="d-flex gap-2 mt-3"><button type="button" class="btn btn-primary flex-grow-1" onclick="calcularITV()">Calcular</button><button type="button" class="btn btn-outline-light" onclick="limparCalculadoraITV()">Limpar</button></div>
+    <div class="modal-body calc-toque-body">
+      <label for="expressaoCalculadoraITV" class="visually-hidden">Expressão da calculadora</label>
+      <input id="expressaoCalculadoraITV" class="form-control bg-dark text-white border-secondary calc-toque-display" inputmode="none" autocomplete="off" placeholder="0" maxlength="200" readonly aria-label="Visor da calculadora">
+      <div id="resultadoCalculadoraITV" class="calc-toque-result" role="status" aria-live="polite">Toque nos números para calcular</div>
+      <div class="calc-toque-grid" role="group" aria-label="Teclado da calculadora">
+        <button type="button" class="calc-key calc-key-util" onclick="limparCalculadoraITV()" aria-label="Limpar tudo">AC</button>
+        <button type="button" class="calc-key calc-key-util" onclick="calculadoraApagar()" aria-label="Apagar último caractere">⌫</button>
+        <button type="button" class="calc-key calc-key-util" onclick="calculadoraTecla('%')" aria-label="Resto da divisão">%</button>
+        <button type="button" class="calc-key calc-key-op" onclick="calculadoraTecla('/')" aria-label="Dividir">÷</button>
+        <button type="button" class="calc-key" onclick="calculadoraTecla('7')">7</button>
+        <button type="button" class="calc-key" onclick="calculadoraTecla('8')">8</button>
+        <button type="button" class="calc-key" onclick="calculadoraTecla('9')">9</button>
+        <button type="button" class="calc-key calc-key-op" onclick="calculadoraTecla('*')" aria-label="Multiplicar">×</button>
+        <button type="button" class="calc-key" onclick="calculadoraTecla('4')">4</button>
+        <button type="button" class="calc-key" onclick="calculadoraTecla('5')">5</button>
+        <button type="button" class="calc-key" onclick="calculadoraTecla('6')">6</button>
+        <button type="button" class="calc-key calc-key-op" onclick="calculadoraTecla('-')" aria-label="Subtrair">−</button>
+        <button type="button" class="calc-key" onclick="calculadoraTecla('1')">1</button>
+        <button type="button" class="calc-key" onclick="calculadoraTecla('2')">2</button>
+        <button type="button" class="calc-key" onclick="calculadoraTecla('3')">3</button>
+        <button type="button" class="calc-key calc-key-op" onclick="calculadoraTecla('+')" aria-label="Somar">+</button>
+        <button type="button" class="calc-key calc-key-util" onclick="calculadoraSinal()" aria-label="Trocar sinal">+/−</button>
+        <button type="button" class="calc-key" onclick="calculadoraTecla('0')">0</button>
+        <button type="button" class="calc-key" onclick="calculadoraTecla('.')" aria-label="Separador decimal">,</button>
+        <button type="button" class="calc-key calc-key-equal" onclick="calcularITV()" aria-label="Calcular resultado">=</button>
+      </div>
     </div>
   </div></div>
 </div>
+<style>
+.calc-toque-dialog{max-width:390px;width:calc(100% - 24px);margin:auto}.calc-toque-modal{border-radius:22px;overflow:hidden}.calc-toque-body{padding:16px}.calc-toque-display{height:76px;text-align:right;font-size:clamp(30px,9vw,42px);font-weight:600;letter-spacing:.5px;padding:10px 14px;background:#111!important;border-radius:14px!important;caret-color:transparent}.calc-toque-result{min-height:38px;padding:8px 4px 10px;text-align:right;color:#bbb;font-size:16px;overflow-wrap:anywhere}.calc-toque-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.calc-key{height:62px;min-width:0;border:0;border-radius:16px;background:#303038;color:#fff;font-size:23px;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 2px 0 #1b1b1f}.calc-key:active{transform:scale(.96);filter:brightness(1.25)}.calc-key-util{background:#4a4a55;color:#f2f2f2}.calc-key-op{background:#7137a8;color:#fff}.calc-key-equal{background:#9933ff;color:#fff}@media(max-width:360px){.calc-toque-grid{gap:8px}.calc-key{height:56px;border-radius:14px}}
+</style>
 <div class="modal fade" id="modalNotasITV" tabindex="-1" aria-labelledby="tituloNotasITV" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered"><div class="modal-content bg-dark text-white border-secondary">
     <div class="modal-header border-secondary"><h5 class="modal-title" id="tituloNotasITV">Notas</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
@@ -3496,15 +3521,47 @@
     });
 
 
-    // Calculadora com operações aritméticas básicas; não acessa dados do Firebase.
-    function abrirCalculadoraITV() { bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCalculadoraITV')).show(); }
-    function limparCalculadoraITV() { document.getElementById('expressaoCalculadoraITV').value = ''; document.getElementById('resultadoCalculadoraITV').textContent = ''; }
+    // Calculadora com teclado próprio para toque; não altera nem acessa dados do Firebase.
+    let calculadoraResultadoAtivo = false;
+    function abrirCalculadoraITV() { calculadoraResultadoAtivo = false; bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCalculadoraITV')).show(); }
+    function limparCalculadoraITV() { document.getElementById('expressaoCalculadoraITV').value = ''; document.getElementById('resultadoCalculadoraITV').textContent = 'Toque nos números para calcular'; calculadoraResultadoAtivo = false; }
+    function calculadoraTecla(tecla) {
+        const campo = document.getElementById('expressaoCalculadoraITV'), out = document.getElementById('resultadoCalculadoraITV');
+        let valor = campo.value;
+        if (calculadoraResultadoAtivo) {
+            if (/^[0-9.]$/.test(tecla)) valor = '';
+            calculadoraResultadoAtivo = false;
+        }
+        if (/^[+*/%\-]$/.test(tecla)) {
+            if (!valor && tecla !== '-') return;
+            if (/[+*/%\-]$/.test(valor)) valor = valor.slice(0, -1);
+        }
+        if (tecla === '.') {
+            const ultimoNumero = valor.split(/[+*/%\-]/).pop();
+            if (ultimoNumero.includes('.')) return;
+            if (!ultimoNumero) valor += '0';
+        }
+        if (valor.length >= 190) return;
+        campo.value = valor + tecla; out.textContent = ''; 
+    }
+    function calculadoraApagar() {
+        const campo = document.getElementById('expressaoCalculadoraITV');
+        if (calculadoraResultadoAtivo) { limparCalculadoraITV(); return; }
+        campo.value = campo.value.slice(0, -1); document.getElementById('resultadoCalculadoraITV').textContent = '';
+    }
+    function calculadoraSinal() {
+        const campo = document.getElementById('expressaoCalculadoraITV');
+        let valor = campo.value;
+        if (!valor || /[+*/%\-]$/.test(valor)) { calculadoraTecla('-'); return; }
+        const m = valor.match(/(\d*\.?\d+)$/);
+        if (m) { const inicio = m.index, numero = m[0]; campo.value = valor.slice(0, inicio) + (numero.startsWith('-') ? numero.slice(1) : '-' + numero); document.getElementById('resultadoCalculadoraITV').textContent = ''; calculadoraResultadoAtivo = false; }
+    }
     function calcularITV() {
         const out = document.getElementById('resultadoCalculadoraITV');
         const expressao = document.getElementById('expressaoCalculadoraITV').value.replace(/,/g,'.').replace(/[×xX]/g,'*').replace(/[÷]/g,'/').replace(/[−]/g,'-');
-        if (!expressao.trim() || !/^[0-9+\-*/().\s]+$/.test(expressao) || /\*\*|\/\/|\/\*/.test(expressao)) { out.textContent = 'Digite uma conta válida.'; return; }
-        try { const valor = Function('"use strict"; return (' + expressao + ')')(); if (typeof valor !== 'number' || !Number.isFinite(valor)) throw new Error(); out.textContent = 'Resultado: ' + valor.toLocaleString('pt-BR', {maximumFractionDigits: 10}); }
-        catch (_) { out.textContent = 'Não foi possível calcular. Confira a conta.'; }
+        if (!expressao.trim() || !/^[0-9+\-*/%.\s]+$/.test(expressao) || /\*\*|\/\/|\/\*/.test(expressao)) { out.textContent = 'Digite uma conta válida.'; return; }
+        try { const valor = Function('"use strict"; return (' + expressao + ')')(); if (typeof valor !== 'number' || !Number.isFinite(valor)) throw new Error(); out.textContent = 'Resultado: ' + valor.toLocaleString('pt-BR', {maximumFractionDigits: 10}); calculadoraResultadoAtivo = true; }
+        catch (_) { out.textContent = 'Não foi possível calcular. Confira a conta.'; calculadoraResultadoAtivo = false; }
     }
     // Notas independentes: não altera coleções e campos preexistentes.
     let notasITVUid = null, notasITVProntas = false, notasITVTextoOriginal = '';
