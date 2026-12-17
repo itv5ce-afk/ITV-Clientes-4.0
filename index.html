@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
     <link rel="icon" type="image/png" href="https://github.com/itv5ce-afk/LOGO_ITVPLAYER/raw/refs/heads/main/20211122_192815.ico">
-    <title>ITVClientes.4.2</title>
+    <title>ITVClientes.4.5</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <style>
@@ -379,7 +379,8 @@
             </button>
             <div class="menu-secao" id="secCobranca">
                 <h6>📢 Mensagem de Cobrança</h6>
-                <textarea id="cfgMsg" class="form-control mb-2" rows="3" placeholder="Digite a mensagem que será enviada..."></textarea>
+                <label class="small text-secondary">Use: {Saudação}, {Nome}, {Usuário}, {Senha}, {Valor}, {Vencimento}, {Painel}</label>
+                <textarea id="cfgMsg" class="form-control mb-2" rows="5" placeholder="Olá {Nome}, seu plano {Painel} vence em {Vencimento}. Valor: {Valor}" aria-label="Mensagem de cobrança com comandos substituíveis"></textarea>
                 <button class="btn btn-success w-100" onclick="saveSettings()">💾 Salvar Mensagem</button>
             </div>
 
@@ -701,9 +702,10 @@
             <div class="desktop-view" id="desktopView-clienteConfCobranca">
                 <div class="desktop-section-card">
                     <h3><i class="bi bi-chat-dots-fill"></i> Configuração de Mensagem de Cobrança</h3>
-                    <p class="text-secondary small">Esta mensagem será enviada automaticamente via WhatsApp quando você clicar em "COBRAR" em um cliente.</p>
+                    <p class="text-secondary small">Ao tocar em “COBRAR”, será enviada somente esta mensagem. Use os comandos entre chaves para preencher os dados do cliente; eles não diferenciam maiúsculas de minúsculas.</p>
+                    <div class="small text-secondary mb-2">Comandos: {Saudação}, {Nome}, {Usuário}, {Senha}, {Valor}, {Vencimento}, {Painel}. Exemplo: Olá {Nome}, seu plano vence em {Vencimento}.</div>
                     <label class="small text-secondary">Mensagem de Cobrança:</label>
-                    <textarea id="deskCfgMsg" class="form-control mb-3" rows="8" placeholder="Digite a mensagem que será enviada..."></textarea>
+                    <textarea id="deskCfgMsg" class="form-control mb-3" rows="8" placeholder="Olá {Nome}, seu plano {Painel} vence em {Vencimento}. Valor: {Valor}" aria-label="Mensagem de cobrança com comandos substituíveis"></textarea>
                     <button class="btn btn-success px-4 py-2 rounded-pill fw-bold" onclick="saveSettingsDesktop()">
                         <i class="bi bi-save me-2"></i>Salvar Mensagem
                     </button>
@@ -3233,12 +3235,42 @@
         renderFinanceiro();
     }
     
+    function obterSaudacaoCobrancaITV(data = new Date()) {
+        const horario = data.getHours() * 60 + data.getMinutes();
+        // Os intervalos indicados são limites inclusivos: 00:01–12:00, 12:01–20:00 e 20:01–00:00.
+        if (horario >= 1 && horario <= 720) return 'Bom dia';
+        if (horario >= 721 && horario <= 1200) return 'Boa Tarde';
+        return 'Boa Noite';
+    }
+
+    function renderizarMensagemCobrancaITV(modelo, cliente, data = new Date()) {
+        const painel = cliente.painel ? getNomePainelById(cliente.painel) : (cliente.serv || cliente.url || '');
+        const valor = Number(cliente.valor);
+        const dados = {
+            'saudação': obterSaudacaoCobrancaITV(data),
+            'nome': cliente.nome || '',
+            'usuário': cliente.user || '',
+            'senha': cliente.pass || '',
+            'valor': Number.isFinite(valor) ? valor.toLocaleString('pt-BR', {style:'currency',currency:'BRL'}) : (cliente.valor || ''),
+            'vencimento': cliente.data ? cliente.data.split('-').reverse().join('/') : '',
+            'painel': painel
+        };
+        return String(modelo || '').replace(/\{\s*(saudaç(?:ão|ao)|nome|usuário|usuario|senha|valor|vencimento|painel)\s*\}/giu, (comando) => {
+            const chave = comando.slice(1, -1).trim().toLocaleLowerCase('pt-BR').normalize('NFC');
+            return dados[chave] ?? (chave === 'usuario' ? dados['usuário'] : chave === 'saudacao' ? dados['saudação'] : comando);
+        });
+    }
+
     function sendCobrancaZap(id) {
         const c = clientes.find(i => i.id === id);
-        if(!c) return;
-        const msgCobranca = `📩 𝕞𝕤𝕘-𝕒𝕦𝕥𝕠𝕞á𝕥𝕚𝕔𝕒📩\n🚨🚨🚨\nOlá ${c.nome}!!\nSua lista de TV expirou em ${c.data.split('-').reverse().join('/')}\nPara renovar, faça um Pix 💠\n💰Plano: R$ ${c.valor.toFixed(2)}\n${config.msg || ""}`;
-        if(c.tel) window.open(`https://wa.me/${c.tel.replace(/\D/g,'')}?text=${encodeURIComponent(msgCobranca)}`);
-        else alert("Número não cadastrado!");
+        if (!c) return;
+        // Envie apenas o modelo salvo em Conf Cobrança. Sem mensagem cadastrada, não abra o WhatsApp.
+        const modelo = String(config.msg || '');
+        if (!modelo.trim()) return alert('Configure e salve a mensagem em Conf Cobrança antes de cobrar.');
+        const msgCobranca = renderizarMensagemCobrancaITV(modelo, c);
+        const telefone = String(c.tel || '').replace(/\D/g, '');
+        if (telefone) window.open(`https://wa.me/${telefone}?text=${encodeURIComponent(msgCobranca)}`, '_blank', 'noopener,noreferrer');
+        else alert('Número não cadastrado!');
     }
     function openWhatsApp(id) {
         const c = clientes.find(i => i.id === id);
