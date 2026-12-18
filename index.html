@@ -1179,9 +1179,11 @@
   <div class="modal-dialog modal-dialog-centered modal-sm calc-toque-dialog"><div class="modal-content bg-dark text-white border-secondary calc-toque-modal">
     <div class="modal-header border-secondary"><h5 class="modal-title" id="tituloCalculadoraITV">Calculadora</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
     <div class="modal-body calc-toque-body">
-      <label for="expressaoCalculadoraITV" class="visually-hidden">Expressão da calculadora</label>
-      <input id="expressaoCalculadoraITV" class="form-control bg-dark text-white border-secondary calc-toque-display" inputmode="none" autocomplete="off" placeholder="0" maxlength="200" readonly aria-label="Visor da calculadora">
-      <div id="resultadoCalculadoraITV" class="calc-toque-result" role="status" aria-live="polite">Toque nos números para calcular</div>
+      <div class="calc-display-shell" aria-label="Visor da calculadora">
+        <label for="expressaoCalculadoraITV" class="visually-hidden">Expressão da calculadora</label>
+        <input id="expressaoCalculadoraITV" class="form-control bg-dark text-white border-secondary calc-toque-display" inputmode="none" autocomplete="off" placeholder="0" maxlength="200" readonly aria-label="Expressão">
+        <div id="resultadoCalculadoraITV" class="calc-toque-result" role="status" aria-live="polite" aria-label="Resultado">&nbsp;</div>
+      </div>
       <div class="calc-toque-grid" role="group" aria-label="Teclado da calculadora">
         <button type="button" class="calc-key calc-key-util" onclick="limparCalculadoraITV()" aria-label="Limpar tudo">AC</button>
         <button type="button" class="calc-key calc-key-util" onclick="calculadoraApagar()" aria-label="Apagar último caractere">⌫</button>
@@ -1208,7 +1210,7 @@
   </div></div>
 </div>
 <style>
-.calc-toque-dialog{max-width:390px;width:calc(100% - 24px);margin:auto}.calc-toque-modal{border-radius:22px;overflow:hidden}.calc-toque-body{padding:16px}.calc-toque-display{height:76px;text-align:right;font-size:clamp(30px,9vw,42px);font-weight:600;letter-spacing:.5px;padding:10px 14px;background:#111!important;border-radius:14px!important;caret-color:transparent}.calc-toque-result{min-height:38px;padding:8px 4px 10px;text-align:right;color:#bbb;font-size:16px;overflow-wrap:anywhere}.calc-toque-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.calc-key{height:62px;min-width:0;border:0;border-radius:16px;background:#303038;color:#fff;font-size:23px;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 2px 0 #1b1b1f}.calc-key:active{transform:scale(.96);filter:brightness(1.25)}.calc-key-util{background:#4a4a55;color:#f2f2f2}.calc-key-op{background:#7137a8;color:#fff}.calc-key-equal{background:#9933ff;color:#fff}@media(max-width:360px){.calc-toque-grid{gap:8px}.calc-key{height:56px;border-radius:14px}}
+.calc-toque-dialog{max-width:390px;width:calc(100% - 24px);margin:auto}.calc-toque-modal{border-radius:22px;overflow:hidden}.calc-toque-body{padding:16px}.calc-display-shell{min-height:112px;margin-bottom:14px;padding:10px 14px;background:#111;border:1px solid #444;border-radius:14px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}.calc-toque-display{width:100%;height:42px;min-height:42px;text-align:right;font-size:clamp(20px,6vw,26px);font-weight:500;letter-spacing:.3px;padding:4px 0;background:transparent!important;border:0!important;box-shadow:none!important;caret-color:transparent;color:#bbb!important}.calc-toque-display:focus{outline:0;box-shadow:none!important}.calc-toque-result{min-height:42px;padding:2px 0 0;text-align:right;color:#fff;font-size:clamp(28px,8vw,36px);line-height:1.2;font-weight:700;overflow-wrap:anywhere}.calc-toque-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.calc-key{height:62px;min-width:0;border:0;border-radius:16px;background:#303038;color:#fff;font-size:23px;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 2px 0 #1b1b1f}.calc-key:active{transform:scale(.96);filter:brightness(1.25)}.calc-key-util{background:#4a4a55;color:#f2f2f2}.calc-key-op{background:#7137a8;color:#fff}.calc-key-equal{background:#9933ff;color:#fff}@media(max-width:360px){.calc-toque-grid{gap:8px}.calc-key{height:56px;border-radius:14px}.calc-display-shell{min-height:104px;padding:8px 12px}}
 </style>
 <div class="modal fade" id="modalNotasITV" tabindex="-1" aria-labelledby="tituloNotasITV" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered"><div class="modal-content bg-dark text-white border-secondary">
@@ -3524,7 +3526,7 @@
     // Calculadora com teclado próprio para toque; não altera nem acessa dados do Firebase.
     let calculadoraResultadoAtivo = false;
     function abrirCalculadoraITV() { calculadoraResultadoAtivo = false; bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCalculadoraITV')).show(); }
-    function limparCalculadoraITV() { document.getElementById('expressaoCalculadoraITV').value = ''; document.getElementById('resultadoCalculadoraITV').textContent = 'Toque nos números para calcular'; calculadoraResultadoAtivo = false; }
+    function limparCalculadoraITV() { document.getElementById('expressaoCalculadoraITV').value = ''; document.getElementById('resultadoCalculadoraITV').innerHTML = '&nbsp;'; calculadoraResultadoAtivo = false; }
     function calculadoraTecla(tecla) {
         const campo = document.getElementById('expressaoCalculadoraITV'), out = document.getElementById('resultadoCalculadoraITV');
         let valor = campo.value;
@@ -3542,25 +3544,25 @@
             if (!ultimoNumero) valor += '0';
         }
         if (valor.length >= 190) return;
-        campo.value = valor + tecla; out.textContent = ''; 
+        campo.value = valor + tecla; out.innerHTML = '&nbsp;'; 
     }
     function calculadoraApagar() {
         const campo = document.getElementById('expressaoCalculadoraITV');
         if (calculadoraResultadoAtivo) { limparCalculadoraITV(); return; }
-        campo.value = campo.value.slice(0, -1); document.getElementById('resultadoCalculadoraITV').textContent = '';
+        campo.value = campo.value.slice(0, -1); document.getElementById('resultadoCalculadoraITV').innerHTML = '&nbsp;';
     }
     function calculadoraSinal() {
         const campo = document.getElementById('expressaoCalculadoraITV');
         let valor = campo.value;
         if (!valor || /[+*/%\-]$/.test(valor)) { calculadoraTecla('-'); return; }
         const m = valor.match(/(\d*\.?\d+)$/);
-        if (m) { const inicio = m.index, numero = m[0]; campo.value = valor.slice(0, inicio) + (numero.startsWith('-') ? numero.slice(1) : '-' + numero); document.getElementById('resultadoCalculadoraITV').textContent = ''; calculadoraResultadoAtivo = false; }
+        if (m) { const inicio = m.index, numero = m[0]; campo.value = valor.slice(0, inicio) + (numero.startsWith('-') ? numero.slice(1) : '-' + numero); document.getElementById('resultadoCalculadoraITV').innerHTML = '&nbsp;'; calculadoraResultadoAtivo = false; }
     }
     function calcularITV() {
         const out = document.getElementById('resultadoCalculadoraITV');
         const expressao = document.getElementById('expressaoCalculadoraITV').value.replace(/,/g,'.').replace(/[×xX]/g,'*').replace(/[÷]/g,'/').replace(/[−]/g,'-');
         if (!expressao.trim() || !/^[0-9+\-*/%.\s]+$/.test(expressao) || /\*\*|\/\/|\/\*/.test(expressao)) { out.textContent = 'Digite uma conta válida.'; return; }
-        try { const valor = Function('"use strict"; return (' + expressao + ')')(); if (typeof valor !== 'number' || !Number.isFinite(valor)) throw new Error(); out.textContent = 'Resultado: ' + valor.toLocaleString('pt-BR', {maximumFractionDigits: 10}); calculadoraResultadoAtivo = true; }
+        try { const valor = Function('"use strict"; return (' + expressao + ')')(); if (typeof valor !== 'number' || !Number.isFinite(valor)) throw new Error(); out.textContent = valor.toLocaleString('pt-BR', {maximumFractionDigits: 10}); calculadoraResultadoAtivo = true; }
         catch (_) { out.textContent = 'Não foi possível calcular. Confira a conta.'; calculadoraResultadoAtivo = false; }
     }
     // Notas independentes: não altera coleções e campos preexistentes.
